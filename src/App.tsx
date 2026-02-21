@@ -8,9 +8,12 @@ const App = () => {
     return (
         <React.Fragment>
             <Routes>
-                <Route path="/chat" element={<Chat />} />
                 <Route path="/" element={<Login />}/>
                 <Route path="/register" element={<Register />}/>
+
+                <Route>
+                    <Route path="/chat" element={<Chat />} />
+                </Route>
             </Routes>
         </React.Fragment>
     )

@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router"
 import Chat from "./pages/Chat"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
+import ProtectedRoute from "./components/ProtectedRoute"
 
 const App = () => {
     return (
@@ -11,9 +12,7 @@ const App = () => {
                 <Route path="/" element={<Login />}/>
                 <Route path="/register" element={<Register />}/>
 
-                <Route>
-                    <Route path="/chat" element={<Chat />} />
-                </Route>
+                <Route path="/home" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
             </Routes>
         </React.Fragment>
     )

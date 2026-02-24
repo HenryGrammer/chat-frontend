@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import defaultImage from "../assets/image/user.png"
@@ -16,8 +16,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import api from "@/services/api"
+import { useNavigate } from "react-router"
 
 const Chat = () => {
+    const navigate = useNavigate()
+
+    const handleLogout = async () => {
+        try {
+            await api.post("/auth/logout")
+            navigate("/")
+
+        } catch (error) {
+            console.error(error);
+        }
+        
+    }
     return (
         <>
             <main className="h-screen max-h-screen w-screen max-w-screen flex flex-row gap-x-1 overflow-hidden p-4">
@@ -40,7 +54,7 @@ const Chat = () => {
                                     </DropdownMenuGroup>
                                     <DropdownMenuGroup>
                                     <DropdownMenuSeparator />
-                                        <DropdownMenuItem>
+                                        <DropdownMenuItem  onClick={() => handleLogout()}>
                                             <LuLogOut />
                                             Logout
                                         </DropdownMenuItem>

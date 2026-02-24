@@ -18,7 +18,7 @@ import api from "@/services/api"
 import { AxiosError } from "axios"
 import { InfoIcon } from "lucide-react"
 import { useState, type FormEvent } from "react"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
 
 const Login = () => {
     type Login = {
@@ -39,13 +39,15 @@ const Login = () => {
     const [fieldError, setFieldError] = useState<Error[]>([])
     const [alertMessage, setAlertMessage] = useState<string>("")
 
+    const navigate = useNavigate()
+
     const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         
         try {
-            const response = await api.post("/auth/login", login)
-            console.log(response.data);
+            await api.post("/auth/login", login)
             
+            navigate("/home")
             setFieldError([])
             setAlertMessage("")
         } catch (error: unknown) {

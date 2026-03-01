@@ -4,7 +4,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle }
 import defaultImage from "../assets/image/user.png"
 import { Avatar, AvatarImage } from "@radix-ui/react-avatar"
 import { Textarea } from "@/components/ui/textarea"
-import { LuCirclePlus, LuSend, LuLogOut, LuUser } from "react-icons/lu";
+import { LuCirclePlus, LuSend, LuLogOut, LuMessageCirclePlus, LuEllipsis } from "react-icons/lu";
 import { Button } from "@/components/ui/button"
 import { Label } from "@radix-ui/react-label"
 import {
@@ -18,10 +18,28 @@ import {
 } from "@/components/ui/dropdown-menu"
 import api from "@/services/api"
 import { useNavigate } from "react-router"
+import { useEffect, useState } from "react"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
 
 const Chat = () => {
-    const navigate = useNavigate()
+    type User = {
+        name: string,
+        email: string,
+        role: string,
+        status: string,
+        id: number
+    }
+    const [users, setUsers] = useState<User[]>([])
+    const [search, setSearch] = useState<string>("")
 
+    const navigate = useNavigate()
     const handleLogout = async () => {
         try {
             await api.post("/auth/logout")
@@ -30,40 +48,78 @@ const Chat = () => {
         } catch (error) {
             console.error(error);
         }
-        
     }
+    
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const response = await api.get("/users")
+                setUsers(response.data)
+            } catch (error) {
+                console.error(error);
+            }
+            
+        }
+
+        fetchUser()
+    }, [])
+
+    const searchResult = users.filter((user) => {
+        return user.name.toLowerCase().includes(search.toLowerCase())
+    })
+
     return (
         <>
             <main className="h-screen max-h-screen w-screen max-w-screen flex flex-row gap-x-1 overflow-hidden p-4">
-                <Card className="flex-1 shadow-none">
+                <Card className="flex-1 shadow-none min-w-80">
                     <CardHeader>
                         <div className="flex flex-row justify-between">
                             <CardTitle className="text-lg mb-2 font-semibold tracking-tight">
                                 Messages
                             </CardTitle>
 
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button type="button" size="sm" variant="outline" className="rounded-full">
-                                        <LuUser />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                    <DropdownMenuGroup>
-                                        <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                                    </DropdownMenuGroup>
-                                    <DropdownMenuGroup>
-                                    <DropdownMenuSeparator />
-                                        <DropdownMenuItem  onClick={() => handleLogout()}>
-                                            <LuLogOut />
-                                            Logout
-                                        </DropdownMenuItem>
-                                    </DropdownMenuGroup>
-                            </DropdownMenuContent>
-                            </DropdownMenu>
-                            
+                            <div>
+                                <Button type="button" size="sm" variant="outline" className="rounded-full mx-1">
+                                    <LuMessageCirclePlus />
+                                </Button>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button type="button" size="sm" variant="outline" className="rounded-full bg-black text-white">
+                                            <LuEllipsis />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent>
+                                            <DropdownMenuGroup>
+                                                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                                            </DropdownMenuGroup>
+                                            <DropdownMenuGroup>
+                                            <DropdownMenuSeparator />
+                                                <DropdownMenuItem  onClick={() => handleLogout()}>
+                                                    <LuLogOut />
+                                                    Logout
+                                                </DropdownMenuItem>
+                                            </DropdownMenuGroup>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>                            
                         </div>
-                        <Input type="search" placeholder="Search"></Input>
+                        {/* <Input type="search" placeholder="Search"></Input> */}
+                        <Combobox>
+                            <ComboboxInput type="search" placeholder="Search here..." onChange={(e) => setSearch(e.target.value)}></ComboboxInput>
+                            <ComboboxContent>
+                                <ComboboxList>
+                                    {
+                                        searchResult.length 
+                                        ?
+                                        searchResult.map((user) => (
+                                            <ComboboxItem key={user.id} value={user.name}>{user.name}</ComboboxItem>
+                                        ))
+                                        :
+                                        <ComboboxEmpty>No results found</ComboboxEmpty>
+                                    }
+                                </ComboboxList>
+                            </ComboboxContent>
+                        </Combobox>
                     </CardHeader>
                     <CardContent className="p-0 overflow-y-auto overscroll-auto">
                         <Item className="hover:bg-gray-100">
@@ -74,10 +130,10 @@ const Chat = () => {
                             </ItemMedia>
                             <ItemContent>
                                 <ItemTitle>
-                                    John Doe 
+                                    John Doe
                                     <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
                                 </ItemTitle>
-                                <ItemDescription className="font-semibold text-black max-w-35 truncate line-clamp-1">What are you doing? asdasdasdjasdhasgdhg</ItemDescription>
+                                <ItemDescription className="font-semibold text-black max-w-35 truncate line-clamp-1">What are you doing? asdasdasdjasdhasgdhgsadhaskjdkjashdkj</ItemDescription>
                             </ItemContent>
                             <ItemActions className="flex flex-col content-between">
                                 <p className="text-gray-400 text-xs font-semibold">Just now</p>
@@ -85,7 +141,7 @@ const Chat = () => {
                         </Item>
                     </CardContent>
                 </Card>
-                <Card className="flex-4 shadow-none p-0 gap-0">
+                <Card className="flex-3 shadow-none p-0 gap-0">
                     <CardHeader className="p-0 m-0">
                         <Item>
                             <ItemMedia>
